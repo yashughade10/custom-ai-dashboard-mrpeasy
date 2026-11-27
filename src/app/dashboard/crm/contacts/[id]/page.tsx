@@ -9,9 +9,35 @@ import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Trash2, GripVertical, Plus, Pencil, ArrowLeft } from "lucide-react";
+import { Trash2, GripVertical, Plus, Pencil, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import Customer360History from "@/components/crm/Customer360History";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+
+function formatDateTime(dateStr?: string | null) {
+  if (!dateStr) return "-";
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    return d.toLocaleString("en-AU", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+  } catch {
+    return dateStr;
+  }
+}
 
 export default function CrmCustomerDetailsPage() {
   const params = useParams();
@@ -34,6 +60,14 @@ export default function CrmCustomerDetailsPage() {
 
   const contactsList = contactsResponse?.data || [];
 
+  const { data: notesResponse, isLoading: notesLoading } = useQuery({
+    queryKey: ["mrpCustomerNotes", customerId],
+    queryFn: () => mrpApi.getCustomerNotes(customerId),
+    enabled: !isNew,
+  });
+
+  const notesList = notesResponse?.data || [];
+
   const queryClient = useQueryClient();
 
   const customer = isNew 
@@ -41,6 +75,62 @@ export default function CrmCustomerDetailsPage() {
     : response?.data;
 
   const [formData, setFormData] = useState<any>({});
+  const [noteDialogOpen, setNoteDialogOpen] = useState(false);
+  const [editingNote, setEditingNote] = useState<any | null>(null);
+  const [noteContent, setNoteContent] = useState("");
+  const [noteSaving, setNoteSaving] = useState(false);
+
+  const handleOpenAddNote = () => {
+    setEditingNote(null);
+    setNoteContent("");
+    setNoteDialogOpen(true);
+  };
+
+  const handleOpenEditNote = (noteItem: any) => {
+    setEditingNote(noteItem);
+    setNoteContent(noteItem.note || "");
+    setNoteDialogOpen(true);
+  };
+
+  const handleSaveNote = async () => {
+    if (!noteContent.trim()) {
+      toast.error("Note content is required");
+      return;
+    }
+
+    setNoteSaving(true);
+    try {
+      if (editingNote) {
+        await mrpApi.updateCustomerNote(customerId, editingNote.id, { note: noteContent.trim() });
+        toast.success("Note updated successfully");
+      } else {
+        await mrpApi.createCustomerNote(customerId, { note: noteContent.trim() });
+        toast.success("Note added successfully");
+      }
+      queryClient.invalidateQueries({ queryKey: ["mrpCustomerNotes", customerId] });
+      setNoteDialogOpen(false);
+      setEditingNote(null);
+      setNoteContent("");
+    } catch (error: any) {
+      console.error("Failed to save note:", error);
+      toast.error(error?.message || "Failed to save note");
+    } finally {
+      setNoteSaving(false);
+    }
+  };
+
+  const handleDeleteNote = async (noteId: number | string) => {
+    if (confirm("Are you sure you want to delete this note?")) {
+      try {
+        await mrpApi.deleteCustomerNote(customerId, noteId);
+        toast.success("Note deleted successfully");
+        queryClient.invalidateQueries({ queryKey: ["mrpCustomerNotes", customerId] });
+      } catch (error: any) {
+        console.error("Failed to delete note:", error);
+        toast.error(error?.message || "Failed to delete note");
+      }
+    }
+  };
 
   useEffect(() => {
     if (customer) {
@@ -424,25 +514,83 @@ export default function CrmCustomerDetailsPage() {
 
               {/* Notes */}
               <div>
-                <h3 className="text-sm font-bold text-gray-900 mb-2">Notes</h3>
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-bold text-gray-900">Notes</h3>
+                </div>
                 <div className="border border-gray-200 rounded-sm">
                   <table className="w-full text-[11px] text-left">
                     <thead className="bg-[#f1f5f9] text-gray-700 border-b border-gray-200">
                       <tr>
-                        <th className="px-3 py-2 font-semibold w-32 cursor-pointer">Created ↓</th>
-                        <th className="px-3 py-2 font-semibold w-32">Modified</th>
+                        <th className="px-3 py-2 font-semibold w-36">Created ↓</th>
+                        <th className="px-3 py-2 font-semibold w-36">Modified</th>
                         <th className="px-3 py-2 font-semibold">Note</th>
-                        <th className="px-3 py-2 w-10 text-right">
-                          <button className="p-1 hover:bg-gray-200 rounded text-blue-600 bg-white border border-gray-200 shadow-sm transition-colors">
+                        <th className="px-3 py-2 w-16 text-right">
+                          <button 
+                            type="button"
+                            onClick={handleOpenAddNote}
+                            disabled={isNew}
+                            className="p-1 hover:bg-gray-200 rounded text-blue-600 bg-white border border-gray-200 shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+                            title="Add Note"
+                          >
                             <Plus className="w-4 h-4" />
                           </button>
                         </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                      <tr className="hover:bg-gray-50">
-                        <td colSpan={4} className="px-3 py-2 text-gray-400 italic">No notes found.</td>
-                      </tr>
+                      {isNew ? (
+                        <tr>
+                          <td colSpan={4} className="px-3 py-3 text-center text-gray-400 italic">
+                            Save customer first to add notes.
+                          </td>
+                        </tr>
+                      ) : notesLoading ? (
+                        <tr>
+                          <td colSpan={4} className="px-3 py-3 text-center text-gray-400">
+                            Loading notes...
+                          </td>
+                        </tr>
+                      ) : notesList.length === 0 ? (
+                        <tr className="hover:bg-gray-50">
+                          <td colSpan={4} className="px-3 py-3 text-center text-gray-400 italic">
+                            No notes found. Click + to add one.
+                          </td>
+                        </tr>
+                      ) : (
+                        notesList.map((n: any) => (
+                          <tr key={n.id} className="hover:bg-gray-50">
+                            <td className="px-3 py-2 text-gray-600 whitespace-nowrap">
+                              {formatDateTime(n.created_at)}
+                            </td>
+                            <td className="px-3 py-2 text-gray-600 whitespace-nowrap">
+                              {formatDateTime(n.updated_at || n.created_at)}
+                            </td>
+                            <td className="px-3 py-2 text-gray-800 whitespace-pre-wrap">
+                              {n.note}
+                            </td>
+                            <td className="px-3 py-2 text-right">
+                              <div className="flex items-center justify-end gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEditNote(n)}
+                                  className="p-1 hover:bg-gray-200 rounded text-blue-600 bg-white border border-gray-200 shadow-sm transition-colors cursor-pointer"
+                                  title="Edit Note"
+                                >
+                                  <Pencil className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteNote(n.id)}
+                                  className="p-1 hover:bg-red-100 rounded text-red-500 bg-white border border-gray-200 shadow-sm transition-colors cursor-pointer"
+                                  title="Delete Note"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
@@ -455,6 +603,62 @@ export default function CrmCustomerDetailsPage() {
             )}
           </div>
         </div>
+
+        {/* Note Dialog */}
+        <Dialog open={noteDialogOpen} onOpenChange={setNoteDialogOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>{editingNote ? "Edit Note" : "Add Note"}</DialogTitle>
+              <DialogDescription>
+                {editingNote
+                  ? "Update the note for this customer."
+                  : `Add a new note for ${customer?.name || customer?.customer_number || "customer"}.`}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="py-2">
+              <Textarea
+                value={noteContent}
+                onChange={(e) => setNoteContent(e.target.value)}
+                placeholder="Enter note text..."
+                rows={5}
+                className="w-full text-xs"
+                autoFocus
+              />
+            </div>
+
+            <DialogFooter className="flex justify-end gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setNoteDialogOpen(false)}
+                disabled={noteSaving}
+                className="cursor-pointer"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleSaveNote}
+                disabled={noteSaving || !noteContent.trim()}
+                className="bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
+              >
+                {noteSaving ? (
+                  <>
+                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                    Saving...
+                  </>
+                ) : editingNote ? (
+                  "Update Note"
+                ) : (
+                  "Save Note"
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </RouteGuard>
   );

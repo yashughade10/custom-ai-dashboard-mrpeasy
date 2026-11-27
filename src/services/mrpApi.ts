@@ -227,6 +227,40 @@ export const mrpApi = {
     return res.json();
   },
 
+  getCustomerNotes: async (customerId: string) => {
+    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/notes`);
+    if (!res.ok) throw new Error("Failed to fetch customer notes");
+    return res.json();
+  },
+
+  createCustomerNote: async (customerId: string, data: { note: string }) => {
+    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/notes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error("Failed to create customer note");
+    return res.json();
+  },
+
+  updateCustomerNote: async (customerId: string, noteId: string | number, data: { note: string }) => {
+    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/notes/${noteId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error("Failed to update customer note");
+    return res.json();
+  },
+
+  deleteCustomerNote: async (customerId: string, noteId: string | number) => {
+    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/notes/${noteId}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) throw new Error("Failed to delete customer note");
+    return res.json();
+  },
+
   getCustomerStatistics: async (page = 1, limit = 100, filters: any = {}) => {
     const searchParams = new URLSearchParams({
       page: page.toString(),

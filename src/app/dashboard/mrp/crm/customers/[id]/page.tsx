@@ -43,6 +43,14 @@ export default function CustomerDetailsPage() {
 
   const contactsList = contactsResponse?.data || [];
 
+  const { data: notesResponse, isLoading: notesLoading } = useQuery({
+    queryKey: ["mrpCustomerNotes", customerId],
+    queryFn: () => mrpApi.getCustomerNotes(customerId),
+    enabled: !isNew,
+  });
+
+  const notesList = notesResponse?.data || [];
+
   const queryClient = useQueryClient();
 
   const customer = isNew 
@@ -396,20 +404,75 @@ export default function CustomerDetailsPage() {
                   <table className="w-full text-[11px] text-left">
                     <thead className="bg-[#f1f5f9] text-gray-700 border-b border-gray-200">
                       <tr>
-                        <th className="px-3 py-2 font-semibold w-32 cursor-pointer">Created ↓</th>
-                        <th className="px-3 py-2 font-semibold w-32">Modified</th>
+                        <th className="px-3 py-2 font-semibold w-36">Created ↓</th>
+                        <th className="px-3 py-2 font-semibold w-36">Modified</th>
                         <th className="px-3 py-2 font-semibold">Note</th>
-                        <th className="px-3 py-2 w-10 text-right">
-                          <button onClick={() => router.push(`/dashboard/mrp/crm/customers/${customerId}/notes/new`)} className="p-1 hover:bg-gray-200 rounded text-blue-600 bg-white border border-gray-200 shadow-sm transition-colors">
+                        <th className="px-3 py-2 w-16 text-right">
+                          <button 
+                            type="button"
+                            onClick={() => router.push(`/dashboard/mrp/crm/customers/${customerId}/notes/new`)} 
+                            disabled={isNew}
+                            className="p-1 hover:bg-gray-200 rounded text-blue-600 bg-white border border-gray-200 shadow-sm transition-colors cursor-pointer disabled:opacity-50"
+                            title="Add Note"
+                          >
                             <Plus className="w-4 h-4" />
                           </button>
                         </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
-                      <tr className="hover:bg-gray-50">
-                        <td colSpan={4} className="px-3 py-2 text-gray-400 italic">No notes found.</td>
-                      </tr>
+                      {isNew ? (
+                        <tr>
+                          <td colSpan={4} className="px-3 py-3 text-center text-gray-400 italic">
+                            Save customer first to add notes.
+                          </td>
+                        </tr>
+                      ) : notesLoading ? (
+                        <tr>
+                          <td colSpan={4} className="px-3 py-3 text-center text-gray-400">
+                            Loading notes...
+                          </td>
+                        </tr>
+                      ) : notesList.length === 0 ? (
+                        <tr className="hover:bg-gray-50">
+                          <td colSpan={4} className="px-3 py-3 text-center text-gray-400 italic">
+                            No notes found. Click + to add one.
+                          </td>
+                        </tr>
+                      ) : (
+                        notesList.map((n: any) => (
+                          <tr key={n.id} className="hover:bg-gray-50">
+                            <td className="px-3 py-2 text-gray-600 whitespace-nowrap">
+                              {n.created_at ? new Date(n.created_at).toLocaleString("en-AU", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }) : "-"}
+                            </td>
+                            <td className="px-3 py-2 text-gray-600 whitespace-nowrap">
+                              {n.updated_at ? new Date(n.updated_at).toLocaleString("en-AU", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false }) : "-"}
+                            </td>
+                            <td className="px-3 py-2 text-gray-800 whitespace-pre-wrap">
+                              {n.note}
+                            </td>
+                            <td className="px-3 py-2 text-right">
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (confirm("Are you sure you want to delete this note?")) {
+                                    try {
+                                      await mrpApi.deleteCustomerNote(customerId, n.id);
+                                      queryClient.invalidateQueries({ queryKey: ["mrpCustomerNotes", customerId] });
+                                    } catch (err: any) {
+                                      console.error("Failed to delete note:", err);
+                                    }
+                                  }
+                                }}
+                                className="p-1 hover:bg-red-100 rounded text-red-500 bg-white border border-gray-200 shadow-sm transition-colors cursor-pointer"
+                                title="Delete Note"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
                     </tbody>
                   </table>
                 </div>
