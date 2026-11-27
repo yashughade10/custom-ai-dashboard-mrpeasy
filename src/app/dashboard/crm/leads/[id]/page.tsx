@@ -48,6 +48,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import LogCallDialog from "@/components/crm/LogCallDialog";
 
+const SOURCE_OPTIONS = [
+  { value: "blue_water", label: "Blue Water Engineering" },
+  { value: "pipeboss", label: "Pipeboss Website" },
+  { value: "vaclift", label: "Vaclift Website" },
+  { value: "digital_marketing", label: "Marketing Campaign" },
+  { value: "direct_call", label: "Inbound Phone Call" },
+  { value: "manual_entry", label: "Manual Entry (Direct)" },
+  { value: "referral", label: "Referral / Word of mouth" },
+  { value: "trade_show", label: "Trade Show / Event" },
+];
+
 function LeadDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -231,9 +242,19 @@ function LeadDetailPage() {
       case "vaclift":
         return <Badge className="bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border-cyan-500/30">Vaclift Website</Badge>;
       case "blue_water":
+      case "bluewater":
+      case "blue water":
         return <Badge className="bg-teal-500/10 text-teal-700 dark:text-teal-300 border-teal-500/30">Blue Water Engineering</Badge>;
       case "digital_marketing":
         return <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30">Marketing</Badge>;
+      case "direct_call":
+        return <Badge className="bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30">Inbound Phone Call</Badge>;
+      case "manual_entry":
+        return <Badge className="bg-slate-500/10 text-slate-700 dark:text-slate-300 border-slate-500/30">Manual Entry</Badge>;
+      case "referral":
+        return <Badge className="bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30">Referral</Badge>;
+      case "trade_show":
+        return <Badge className="bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/30">Trade Show</Badge>;
       default:
         return formData.source_website ? <Badge variant="outline">{formData.source_website}</Badge> : null;
     }
@@ -855,16 +876,16 @@ function LeadDetailPage() {
                 Sales Qualification & Lifecycle Stage
               </CardTitle>
               <CardDescription className="text-xs">
-                Manage lead status, qualification progression, and sales ownership.
+                Manage lead status, qualification progression, sales ownership, and source channel.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="grid gap-1.5">
                   <Label htmlFor="stage" className="text-xs font-semibold">Current Lifecycle Stage</Label>
                   <select
                     id="stage"
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-primary font-medium"
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-primary font-medium cursor-pointer"
                     value={formData.lifecycle_stage}
                     onChange={(e) => setFormData({ ...formData, lifecycle_stage: e.target.value })}
                   >
@@ -881,7 +902,7 @@ function LeadDetailPage() {
                   <Label htmlFor="owner" className="text-xs font-semibold">Assigned Sales Rep</Label>
                   <select
                     id="owner"
-                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
                     value={formData.owner_id}
                     onChange={(e) => setFormData({ ...formData, owner_id: e.target.value })}
                   >
@@ -891,6 +912,29 @@ function LeadDetailPage() {
                         {o.name || `${o.firstname || ''} ${o.lastname || ''}`.trim()} {o.email ? `(${o.email})` : ''}
                       </option>
                     ))}
+                  </select>
+                </div>
+
+                <div className="grid gap-1.5">
+                  <Label htmlFor="source_website" className="text-xs font-semibold flex items-center gap-1">
+                    <Globe className="h-3 w-3 text-primary" />
+                    Lead Source / Website
+                  </Label>
+                  <select
+                    id="source_website"
+                    className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1.5 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-primary font-medium cursor-pointer"
+                    value={formData.source_website || ""}
+                    onChange={(e) => setFormData({ ...formData, source_website: e.target.value })}
+                  >
+                    <option value="">Direct / Unspecified</option>
+                    {SOURCE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                    {formData.source_website && !SOURCE_OPTIONS.some((o) => o.value === formData.source_website) && (
+                      <option value={formData.source_website}>{formData.source_website}</option>
+                    )}
                   </select>
                 </div>
               </div>
@@ -1133,9 +1177,26 @@ function LeadDetailPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
-              <div className="flex justify-between items-center py-1 border-b">
-                <span className="text-muted-foreground">Source Website</span>
-                <span className="font-medium text-foreground">{formData.source_website || "Direct"}</span>
+              <div className="flex justify-between items-center py-1.5 border-b gap-2">
+                <span className="text-muted-foreground shrink-0 flex items-center gap-1.5">
+                  <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+                  Source Website
+                </span>
+                <select
+                  value={formData.source_website || ""}
+                  onChange={(e) => setFormData({ ...formData, source_website: e.target.value })}
+                  className="h-8 rounded-md border border-input bg-background px-2 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer w-44 text-right sm:text-left"
+                >
+                  <option value="">Direct / Unspecified</option>
+                  {SOURCE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                  {formData.source_website && !SOURCE_OPTIONS.some((o) => o.value === formData.source_website) && (
+                    <option value={formData.source_website}>{formData.source_website}</option>
+                  )}
+                </select>
               </div>
               <div className="flex justify-between items-center py-1 border-b">
                 <span className="text-muted-foreground">Form Type</span>
