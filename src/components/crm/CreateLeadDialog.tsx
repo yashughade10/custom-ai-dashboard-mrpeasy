@@ -258,8 +258,7 @@ export default function CreateLeadDialog({
                   <option value="pipeboss">Pipeboss Website</option>
                   <option value="blue_water">Blue Water Engineering</option>
                   <option value="digital_marketing">Marketing Campaign</option>
-                  <option value="referral">Referral / Word of mouth</option>
-                  <option value="trade_show">Trade Show / Event</option>
+                  <option value="referral">Referral</option>
                 </select>
               </div>
 

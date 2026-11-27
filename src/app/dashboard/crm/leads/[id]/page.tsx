@@ -55,8 +55,7 @@ const SOURCE_OPTIONS = [
   { value: "digital_marketing", label: "Marketing Campaign" },
   { value: "direct_call", label: "Inbound Phone Call" },
   { value: "manual_entry", label: "Manual Entry (Direct)" },
-  { value: "referral", label: "Referral / Word of mouth" },
-  { value: "trade_show", label: "Trade Show / Event" },
+  { value: "referral", label: "Referral" },
 ];
 
 function LeadDetailPage() {
