@@ -177,9 +177,11 @@ export default function ImportLeadsDialog({
 
         if (!parsedDate) parsedDate = new Date();
 
+        const combinedSplitName = [getVal("firstname"), getVal("lastname")].filter(Boolean).join(" ").trim();
+
         return {
           srNo: getVal("srno") || getVal("id") || getVal("sr") || `lead_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
-          name: getVal("name") || getVal("fullname") || getVal("contactname") || "",
+          name: getVal("name") || getVal("fullname") || getVal("contactname") || combinedSplitName,
           email: getVal("email") || getVal("emailaddress") || "",
           phone: getVal("phone") || getVal("mobile") || getVal("phonenumber") || "",
           date: parsedDate.toISOString(),
@@ -218,12 +220,48 @@ export default function ImportLeadsDialog({
     }
   };
 
+  const SAMPLE_TEMPLATE_ROWS = [
+    {
+      srNo: "1",
+      name: "John Smith",
+      email: "john.smith@example.com",
+      phone: "+61 412 345 678",
+      date: "2026-10-15",
+      product: "Glass Lifter 500kg",
+      itemToLift: "Heavy Glass Panels",
+      company: "ABC Glazing Pty Ltd",
+      city: "Sydney",
+      country: "Australia",
+    },
+    {
+      srNo: "2",
+      name: "Sarah Jenkins",
+      email: "sarah.j@example.com",
+      phone: "+61 498 765 432",
+      date: "2026-10-14",
+      product: "Stone Vacuum Lifter",
+      itemToLift: "Granite Slabs",
+      company: "Apex Stonemasonry",
+      city: "Perth",
+      country: "Australia",
+    },
+    {
+      srNo: "3",
+      name: "David Lee",
+      email: "david.lee@example.com",
+      phone: "+61 411 222 333",
+      date: "2026-10-12",
+      product: "Forklift Attachment",
+      itemToLift: "Precast Concrete",
+      company: "Precast Solutions",
+      city: "Melbourne",
+      country: "Australia",
+    },
+  ];
+
   const handleDownloadTemplate = () => {
-    const csvContent = 
-      "srNo,name,email,phone,date,product,itemToLift,company,city,country\n" +
-      "1,John Smith,john.smith@example.com,+61 412 345 678,2026-10-15,Glass Lifter 500kg,Heavy Glass Panels,ABC Glazing Pty Ltd,Sydney,Australia\n" +
-      "2,Sarah Jenkins,sarah.j@example.com,+61 498 765 432,2026-10-14,Stone Vacuum Lifter,Granite Slabs,Apex Stonemasonry,Perth,Australia\n" +
-      "3,David Lee,david.lee@example.com,+61 411 222 333,2026-10-12,Forklift Attachment,Precast Concrete,Precast Solutions,Melbourne,Australia\n";
+    const worksheet = xlsx.utils.json_to_sheet(SAMPLE_TEMPLATE_ROWS);
+    const csvContent = xlsx.utils.sheet_to_csv(worksheet);
 
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -233,7 +271,16 @@ export default function ImportLeadsDialog({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    toast.success("Downloaded sample template (sample_leads_template.csv)");
+    URL.revokeObjectURL(url);
+    toast.success("Downloaded CSV template (sample_leads_template.csv)");
+  };
+
+  const handleDownloadExcelTemplate = () => {
+    const worksheet = xlsx.utils.json_to_sheet(SAMPLE_TEMPLATE_ROWS);
+    const workbook = xlsx.utils.book_new();
+    xlsx.utils.book_append_sheet(workbook, worksheet, "Leads");
+    xlsx.writeFile(workbook, "sample_leads_template.xlsx");
+    toast.success("Downloaded Excel template (sample_leads_template.xlsx)");
   };
 
   const handleImportSubmit = () => {
@@ -257,16 +304,28 @@ export default function ImportLeadsDialog({
                 </DialogDescription>
               </div>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDownloadTemplate}
-              className="text-xs h-8 gap-1.5 text-muted-foreground hover:text-foreground"
-              title="Download standard CSV template with headers"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Download Template
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleDownloadTemplate}
+                className="text-xs h-8 gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
+                title="Download standard CSV template with headers"
+              >
+                <Download className="h-3.5 w-3.5" />
+                CSV Template
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleDownloadExcelTemplate}
+                className="text-xs h-8 gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
+                title="Download standard Excel (.xlsx) template with headers"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Excel Template
+              </Button>
+            </div>
           </div>
         </DialogHeader>
 

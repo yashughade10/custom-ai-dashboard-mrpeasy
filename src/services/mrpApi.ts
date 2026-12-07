@@ -1,8 +1,25 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:4001/api';
 
+function fetchWithAuth(input: RequestInfo | URL, init: RequestInit = {}) {
+  let token: string | null = null;
+  if (typeof window !== "undefined") {
+    const authStr = localStorage.getItem("auth");
+    if (authStr) {
+      try {
+        token = JSON.parse(authStr).token || null;
+      } catch {}
+    }
+  }
+  const headers = new Headers(init.headers || {});
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  return fetch(input, { ...init, headers });
+}
+
 export const mrpApi = {
   getDashboardData: async () => {
-    const res = await fetch(`${API_BASE}/mrp/dashboard`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/dashboard`);
     if (!res.ok) throw new Error("Failed to fetch dashboard data");
     return res.json();
   },
@@ -46,19 +63,19 @@ export const mrpApi = {
       searchParams.append("rangeFilters", JSON.stringify(effectiveRangeFilters));
     }
 
-    const res = await fetch(`${API_BASE}/mrp/stock/items?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/items?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch items");
     return res.json();
   },
 
   getItemById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/items/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/items/${id}`);
     if (!res.ok) throw new Error("Failed to fetch item");
     return res.json();
   },
 
   createItem: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/items`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/items`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -68,7 +85,7 @@ export const mrpApi = {
   },
 
   updateItem: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/items/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/items/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -78,7 +95,7 @@ export const mrpApi = {
   },
 
   getStockMovement: async (startDate: string, endDate: string) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/movement?startDate=${startDate}&endDate=${endDate}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/movement?startDate=${startDate}&endDate=${endDate}`);
     if (!res.ok) throw new Error("Failed to fetch stock movement report");
     return res.json();
   },
@@ -92,7 +109,7 @@ export const mrpApi = {
     });
     if (search) searchParams.append("search", search);
     if (filters && Object.keys(filters).length > 0) searchParams.append("filters", JSON.stringify(filters));
-    const res = await fetch(`${API_BASE}/mrp/stock/aging?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/aging?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch stock aging report");
     return res.json();
   },
@@ -106,7 +123,7 @@ export const mrpApi = {
     });
     if (search) searchParams.append("search", search);
     if (filters && Object.keys(filters).length > 0) searchParams.append("filters", JSON.stringify(filters));
-    const res = await fetch(`${API_BASE}/mrp/stock/critical?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/critical?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch critical stock");
     return res.json();
   },
@@ -117,7 +134,7 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/crm/customers?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch customers");
     return res.json();
   },
@@ -128,7 +145,7 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/crm/today-contacts?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/today-contacts?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch today's contacts");
     return res.json();
   },
@@ -138,25 +155,25 @@ export const mrpApi = {
     if (startDate) params.append("startDate", startDate);
     if (endDate) params.append("endDate", endDate);
     const qs = params.toString() ? `?${params.toString()}` : "";
-    const res = await fetch(`${API_BASE}/mrp/crm/cash-flow${qs}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/cash-flow${qs}`);
     if (!res.ok) throw new Error("Failed to fetch cash flow forecast");
     return res.json();
   },
 
   getCustomerById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${id}`);
     if (!res.ok) throw new Error("Failed to fetch customer");
     return res.json();
   },
 
   getCustomerHistory: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${id}/history`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${id}/history`);
     if (!res.ok) throw new Error("Failed to fetch customer history");
     return res.json();
   },
 
   createCustomer: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -166,19 +183,19 @@ export const mrpApi = {
   },
 
   deleteCustomer: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${id}`, { method: "DELETE" });
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${id}`, { method: "DELETE" });
     if (!res.ok) throw new Error("Failed to delete customer");
     return res.json();
   },
 
   deleteTodayContact: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/today-contacts/${id}`, { method: "DELETE" });
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/today-contacts/${id}`, { method: "DELETE" });
     if (!res.ok) throw new Error("Failed to delete contact");
     return res.json();
   },
 
   updateCustomer: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -188,19 +205,19 @@ export const mrpApi = {
   },
 
   getCustomerContacts: async (customerId: string) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/contacts`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${customerId}/contacts`);
     if (!res.ok) throw new Error("Failed to fetch customer contacts");
     return res.json();
   },
 
   getCustomerContactById: async (customerId: string, contactId: string) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/contacts/${contactId}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${customerId}/contacts/${contactId}`);
     if (!res.ok) throw new Error("Failed to fetch customer contact");
     return res.json();
   },
 
   createCustomerContact: async (customerId: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/contacts`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${customerId}/contacts`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -210,7 +227,7 @@ export const mrpApi = {
   },
 
   updateCustomerContact: async (customerId: string, contactId: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/contacts/${contactId}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${customerId}/contacts/${contactId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -220,7 +237,7 @@ export const mrpApi = {
   },
 
   deleteCustomerContact: async (customerId: string, contactId: string) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/contacts/${contactId}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${customerId}/contacts/${contactId}`, {
       method: "DELETE",
     });
     if (!res.ok) throw new Error("Failed to delete customer contact");
@@ -228,13 +245,13 @@ export const mrpApi = {
   },
 
   getCustomerNotes: async (customerId: string) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/notes`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${customerId}/notes`);
     if (!res.ok) throw new Error("Failed to fetch customer notes");
     return res.json();
   },
 
   createCustomerNote: async (customerId: string, data: { note: string }) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/notes`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${customerId}/notes`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -244,7 +261,7 @@ export const mrpApi = {
   },
 
   updateCustomerNote: async (customerId: string, noteId: string | number, data: { note: string }) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/notes/${noteId}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${customerId}/notes/${noteId}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -254,7 +271,7 @@ export const mrpApi = {
   },
 
   deleteCustomerNote: async (customerId: string, noteId: string | number) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customers/${customerId}/notes/${noteId}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customers/${customerId}/notes/${noteId}`, {
       method: "DELETE",
     });
     if (!res.ok) throw new Error("Failed to delete customer note");
@@ -267,7 +284,7 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/crm/customer-statistics?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customer-statistics?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch customer statistics");
     return res.json();
   },
@@ -278,19 +295,19 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/crm/customer-orders?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customer-orders?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch customer orders");
     return res.json();
   },
 
   getCustomerOrderById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customer-orders/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customer-orders/${id}`);
     if (!res.ok) throw new Error("Failed to fetch customer order");
     return res.json();
   },
 
   createCustomerOrder: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customer-orders`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customer-orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -300,7 +317,7 @@ export const mrpApi = {
   },
 
   updateCustomerOrder: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customer-orders/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customer-orders/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -310,7 +327,7 @@ export const mrpApi = {
   },
 
   deleteCustomerOrder: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/crm/customer-orders/${id}`, { method: "DELETE" });
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/customer-orders/${id}`, { method: "DELETE" });
     if (!res.ok) throw new Error("Failed to delete customer order");
     return res.json();
   },
@@ -321,7 +338,7 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/crm/invoices?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/invoices?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch invoices");
     return res.json();
   },
@@ -332,7 +349,7 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/procurement/purchase-orders?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/purchase-orders?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch purchase orders");
     return res.json();
   },
@@ -343,7 +360,7 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/procurement/requirements?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/requirements?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch requirements");
     return res.json();
   },
@@ -352,7 +369,7 @@ export const mrpApi = {
     const searchParams = new URLSearchParams({
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/procurement/statistics/materials-shipped?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/statistics/materials-shipped?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch materials shipped statistics");
     return res.json();
   },
@@ -360,7 +377,7 @@ export const mrpApi = {
 
   getPurchaseOrder: async (poNumber: string) => {
     try {
-      const response = await fetch(`${API_BASE}/mrp/procurement/purchase-orders/${poNumber}`);
+      const response = await fetchWithAuth(`${API_BASE}/mrp/procurement/purchase-orders/${poNumber}`);
       if (!response.ok) throw new Error("Failed to fetch purchase order");
       const data = await response.json();
       return { order: data.data, items: data.data.items || [] };
@@ -376,7 +393,7 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/procurement/purchase-orders/items?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/purchase-orders/items?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch purchase order items");
     return res.json();
   },
@@ -385,7 +402,7 @@ export const mrpApi = {
     const searchParams = new URLSearchParams({
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/procurement/purchase-orders/export?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/purchase-orders/export?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to export purchase orders");
     return res.json();
   },
@@ -394,7 +411,7 @@ export const mrpApi = {
     const searchParams = new URLSearchParams({
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/crm/invoices/export?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/crm/invoices/export?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to export invoices");
     return res.json();
   },
@@ -403,13 +420,13 @@ export const mrpApi = {
     const filterObj = typeof page === 'object' && page !== null ? page : { page, limit, ...filters };
     const searchParams = new URLSearchParams(filterObj);
     const qs = searchParams.toString() ? `?${searchParams.toString()}` : "";
-    const res = await fetch(`${API_BASE}/mrp/procurement/vendors${qs}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/vendors${qs}`);
     if (!res.ok) throw new Error("Failed to fetch vendors");
     return res.json();
   },
 
   addVendor: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/procurement/vendors`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/vendors`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -419,13 +436,13 @@ export const mrpApi = {
   },
 
   getVendor: async (vendorNumber: string) => {
-    const res = await fetch(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}`);
     if (!res.ok) throw new Error("Failed to fetch vendor");
     return res.json();
   },
 
   updateVendor: async ({ vendorNumber, data }: { vendorNumber: string, data: any }) => {
-    const res = await fetch(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -435,13 +452,13 @@ export const mrpApi = {
   },
 
   getVendorContacts: async (vendorNumber: string) => {
-    const res = await fetch(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}/contacts`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}/contacts`);
     if (!res.ok) throw new Error("Failed to fetch vendor contacts");
     return res.json();
   },
 
   addVendorContact: async ({ vendorNumber, data }: { vendorNumber: string, data: any }) => {
-    const res = await fetch(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}/contacts`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}/contacts`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -451,13 +468,13 @@ export const mrpApi = {
   },
 
   getVendorNotes: async (vendorNumber: string) => {
-    const res = await fetch(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}/notes`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}/notes`);
     if (!res.ok) throw new Error("Failed to fetch vendor notes");
     return res.json();
   },
 
   addVendorNote: async ({ vendorNumber, data }: { vendorNumber: string, data: any }) => {
-    const res = await fetch(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}/notes`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/vendors/${vendorNumber}/notes`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -467,7 +484,7 @@ export const mrpApi = {
   },
 
   createPurchaseOrder: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/procurement/purchase-orders`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/purchase-orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -482,19 +499,19 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/production/manufacturing-orders?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/manufacturing-orders?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch manufacturing orders");
     return res.json();
   },
 
   getManufacturingOrderById: async (id: string | number) => {
-    const res = await fetch(`${API_BASE}/mrp/production/manufacturing-orders/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/manufacturing-orders/${id}`);
     if (!res.ok) throw new Error("Failed to fetch manufacturing order");
     return res.json();
   },
 
   createManufacturingOrder: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/production/manufacturing-orders`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/manufacturing-orders`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -507,7 +524,7 @@ export const mrpApi = {
   },
 
   updateManufacturingOrder: async (id: string | number, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/production/manufacturing-orders/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/manufacturing-orders/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -520,7 +537,7 @@ export const mrpApi = {
   },
 
   deleteManufacturingOrder: async (id: string | number) => {
-    const res = await fetch(`${API_BASE}/mrp/production/manufacturing-orders/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/manufacturing-orders/${id}`, {
       method: "DELETE",
     });
     if (!res.ok) throw new Error("Failed to delete manufacturing order");
@@ -539,12 +556,12 @@ export const mrpApi = {
     }
     const searchParams = new URLSearchParams(params);
     const qs = searchParams.toString() ? `?${searchParams.toString()}` : "";
-    const res = await fetch(`${API_BASE}/mrp/stock/groups${qs}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/groups${qs}`);
     if (!res.ok) throw new Error("Failed to fetch product groups");
     return res.json();
   },
   createProductGroup: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/groups`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/groups`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -553,7 +570,7 @@ export const mrpApi = {
     return res.json();
   },
   updateProductGroup: async (id: string | number, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/groups/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/groups/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -562,7 +579,7 @@ export const mrpApi = {
     return res.json();
   },
   deleteProductGroup: async (id: string | number) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/groups/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/groups/${id}`, {
       method: "DELETE",
     });
     if (!res.ok) throw new Error("Failed to delete product group");
@@ -583,12 +600,12 @@ export const mrpApi = {
     if (Object.keys(filters).length > 0) {
       searchParams.append("filters", JSON.stringify(filters));
     }
-    const res = await fetch(`${API_BASE}/mrp/stock/uoms?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/uoms?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch UOMs");
     return res.json();
   },
   createUom: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/uoms`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/uoms`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -597,7 +614,7 @@ export const mrpApi = {
     return res.json();
   },
   updateUom: async (id: string | number, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/uoms/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/uoms/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -606,7 +623,7 @@ export const mrpApi = {
     return res.json();
   },
   deleteUom: async (id: string | number) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/uoms/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/uoms/${id}`, {
       method: "DELETE",
     });
     if (!res.ok) throw new Error("Failed to delete UOM");
@@ -627,12 +644,12 @@ export const mrpApi = {
     if (Object.keys(filters).length > 0) {
       searchParams.append("filters", JSON.stringify(filters));
     }
-    const res = await fetch(`${API_BASE}/mrp/stock/locations?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/locations?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch storage locations");
     return res.json();
   },
   createStorageLocation: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/locations`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/locations`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -641,7 +658,7 @@ export const mrpApi = {
     return res.json();
   },
   updateStorageLocation: async (id: string | number, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/locations/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/locations/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -650,7 +667,7 @@ export const mrpApi = {
     return res.json();
   },
   deleteStorageLocation: async (id: string | number) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/locations/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/locations/${id}`, {
       method: "DELETE",
     });
     if (!res.ok) throw new Error("Failed to delete storage location");
@@ -680,7 +697,7 @@ export const mrpApi = {
       });
       url += searchParams.toString();
     }
-    const res = await fetch(url);
+    const res = await fetchWithAuth(url);
     if (!res.ok) throw new Error("Failed to fetch inventory snapshot");
     return res.json();
   },
@@ -698,19 +715,19 @@ export const mrpApi = {
     const filterStr = filterParams.toString();
     if (filterStr) url += `&${filterStr}`;
 
-    const res = await fetch(url);
+    const res = await fetchWithAuth(url);
     if (!res.ok) throw new Error("Failed to fetch stock lots");
     return res.json();
   },
 
   getLotById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/lots/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/lots/${id}`);
     if (!res.ok) throw new Error("Failed to fetch stock lot");
     return res.json();
   },
 
   createLot: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/lots`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/lots`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -720,7 +737,7 @@ export const mrpApi = {
   },
 
   updateLot: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/lots/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/lots/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -730,7 +747,7 @@ export const mrpApi = {
   },
 
   deleteLot: async (id: string | number) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/lots/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/lots/${id}`, {
       method: "DELETE"
     });
     if (!res.ok) throw new Error("Failed to delete stock lot");
@@ -738,7 +755,7 @@ export const mrpApi = {
   },
 
   updatePhysicalQuantity: async (data: { part_no: string, new_quantity: number, location?: string }) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/inventory/adjust`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/inventory/adjust`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -758,19 +775,19 @@ export const mrpApi = {
     if (Object.keys(rangeFilters).length > 0) filterParams.append('rangeFilters', JSON.stringify(rangeFilters));
     const filterStr = filterParams.toString();
     if (filterStr) url += `&${filterStr}`;
-    const res = await fetch(url);
+    const res = await fetchWithAuth(url);
     if (!res.ok) throw new Error("Failed to fetch shipments");
     return res.json();
   },
 
   getShipmentById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/shipments/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/shipments/${id}`);
     if (!res.ok) throw new Error("Failed to fetch shipment");
     return res.json();
   },
 
   createShipment: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/shipments`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/shipments`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -780,7 +797,7 @@ export const mrpApi = {
   },
 
   updateShipment: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/shipments/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/shipments/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -790,7 +807,7 @@ export const mrpApi = {
   },
 
   deleteShipment: async (id: string | number) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/shipments/${id}`, { method: "DELETE" });
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/shipments/${id}`, { method: "DELETE" });
     if (!res.ok) throw new Error("Failed to delete shipment");
     return res.json();
   },
@@ -806,19 +823,19 @@ export const mrpApi = {
     if (Object.keys(rangeFilters).length > 0) filterParams.append('rangeFilters', JSON.stringify(rangeFilters));
     const filterStr = filterParams.toString();
     if (filterStr) url += `&${filterStr}`;
-    const res = await fetch(url);
+    const res = await fetchWithAuth(url);
     if (!res.ok) throw new Error("Failed to fetch shipment items");
     return res.json();
   },
 
   getShipmentItemById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/shipment-items/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/shipment-items/${id}`);
     if (!res.ok) throw new Error("Failed to fetch shipment item");
     return res.json();
   },
 
   createShipmentItem: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/shipment-items`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/shipment-items`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -828,7 +845,7 @@ export const mrpApi = {
   },
 
   updateShipmentItem: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/shipment-items/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/shipment-items/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -838,7 +855,7 @@ export const mrpApi = {
   },
 
   deleteShipmentItem: async (id: string | number) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/shipment-items/${id}`, { method: "DELETE" });
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/shipment-items/${id}`, { method: "DELETE" });
     if (!res.ok) throw new Error("Failed to delete shipment item");
     return res.json();
   },
@@ -854,19 +871,19 @@ export const mrpApi = {
     if (Object.keys(filters).length > 0) searchParams.append('filters', JSON.stringify(filters));
     if (Object.keys(rangeFilters).length > 0) searchParams.append('rangeFilters', JSON.stringify(rangeFilters));
 
-    const res = await fetch(`${API_BASE}/mrp/stock/writeoffs?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/writeoffs?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch write-offs");
     return res.json();
   },
 
   getWriteoffDetails: async (writeoff_number: string) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/writeoffs/${writeoff_number}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/writeoffs/${writeoff_number}`);
     if (!res.ok) throw new Error("Failed to fetch write-off details");
     return res.json();
   },
 
   deleteWriteoff: async (writeoff_number: string) => {
-    const res = await fetch(`${API_BASE}/mrp/stock/writeoffs/${writeoff_number}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/stock/writeoffs/${writeoff_number}`, {
       method: "DELETE",
     });
     if (!res.ok) throw new Error("Failed to delete write-off");
@@ -874,7 +891,7 @@ export const mrpApi = {
   },
 
   getAssignees: async () => {
-    const res = await fetch(`${API_BASE}/mrp/production/assignees`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/assignees`);
     if (!res.ok) throw new Error("Failed to fetch assignees");
     return res.json();
   },
@@ -885,19 +902,19 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/production/workstations?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/workstations?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch workstations");
     return res.json();
   },
 
   getWorkstationById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/production/workstations/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/workstations/${id}`);
     if (!res.ok) throw new Error("Failed to fetch workstation");
     return res.json();
   },
 
   createWorkstation: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/production/workstations`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/workstations`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -907,7 +924,7 @@ export const mrpApi = {
   },
 
   updateWorkstation: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/production/workstations/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/workstations/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -917,7 +934,7 @@ export const mrpApi = {
   },
 
   deleteWorkstation: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/production/workstations/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/workstations/${id}`, {
       method: "DELETE"
     });
     if (!res.ok) throw new Error("Failed to delete workstation");
@@ -930,19 +947,19 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/production/workstation-groups?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/workstation-groups?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch workstation groups");
     return res.json();
   },
 
   getWorkstationGroupById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/production/workstation-groups/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/workstation-groups/${id}`);
     if (!res.ok) throw new Error("Failed to fetch workstation group");
     return res.json();
   },
 
   createWorkstationGroup: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/production/workstation-groups`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/workstation-groups`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -952,7 +969,7 @@ export const mrpApi = {
   },
 
   updateWorkstationGroup: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/production/workstation-groups/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/workstation-groups/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -962,7 +979,7 @@ export const mrpApi = {
   },
 
   deleteWorkstationGroup: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/production/workstation-groups/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/workstation-groups/${id}`, {
       method: "DELETE"
     });
     if (!res.ok) throw new Error("Failed to delete workstation group");
@@ -970,7 +987,7 @@ export const mrpApi = {
   },
 
   getProductionCounts: async () => {
-    const res = await fetch(`${API_BASE}/mrp/production/counts`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/counts`);
     if (!res.ok) throw new Error("Failed to fetch production counts");
     return res.json();
   },
@@ -981,19 +998,19 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/production/boms?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/boms?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch BOMs");
     return res.json();
   },
 
   getBomById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/production/boms/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/boms/${id}`);
     if (!res.ok) throw new Error("Failed to fetch BOM");
     return res.json();
   },
 
   createBom: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/production/boms`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/boms`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -1003,7 +1020,7 @@ export const mrpApi = {
   },
 
   updateBom: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/production/boms/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/boms/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -1013,7 +1030,7 @@ export const mrpApi = {
   },
 
   deleteBom: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/production/boms/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/boms/${id}`, {
       method: "DELETE"
     });
     if (!res.ok) throw new Error("Failed to delete BOM");
@@ -1026,19 +1043,19 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/production/routings?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/routings?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch routings");
     return res.json();
   },
 
   getRoutingById: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/production/routings/${id}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/routings/${id}`);
     if (!res.ok) throw new Error("Failed to fetch routing");
     return res.json();
   },
 
   createRouting: async (data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/production/routings`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/routings`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -1048,7 +1065,7 @@ export const mrpApi = {
   },
 
   updateRouting: async (id: string, data: any) => {
-    const res = await fetch(`${API_BASE}/mrp/production/routings/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/routings/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
@@ -1058,7 +1075,7 @@ export const mrpApi = {
   },
 
   deleteRouting: async (id: string) => {
-    const res = await fetch(`${API_BASE}/mrp/production/routings/${id}`, {
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/routings/${id}`, {
       method: "DELETE"
     });
     if (!res.ok) throw new Error("Failed to delete routing");
@@ -1071,35 +1088,35 @@ export const mrpApi = {
       limit: limit.toString(),
       ...filters
     });
-    const res = await fetch(`${API_BASE}/mrp/production/statistics/costs?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/statistics/costs?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch manufacturing costs");
     return res.json();
   },
 
   getCostsByProduct: async (page = 1, limit = 50, filters = {}) => {
     const searchParams = new URLSearchParams({ page: page.toString(), limit: limit.toString(), ...filters });
-    const res = await fetch(`${API_BASE}/mrp/production/statistics/costs-by-product?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/statistics/costs-by-product?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch costs by product");
     return res.json();
   },
 
   getManufacturingEfficiency: async (page = 1, limit = 50, filters = {}) => {
     const searchParams = new URLSearchParams({ page: page.toString(), limit: limit.toString(), ...filters });
-    const res = await fetch(`${API_BASE}/mrp/production/statistics/efficiency?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/statistics/efficiency?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch efficiency");
     return res.json();
   },
 
   getShortages: async (page = 1, limit = 50, filters = {}) => {
     const searchParams = new URLSearchParams({ page: page.toString(), limit: limit.toString(), ...filters });
-    const res = await fetch(`${API_BASE}/mrp/production/statistics/shortages?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/statistics/shortages?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch shortages");
     return res.json();
   },
 
   getRevenueAndProfit: async (page = 1, limit = 50, filters = {}) => {
     const searchParams = new URLSearchParams({ page: page.toString(), limit: limit.toString(), ...filters });
-    const res = await fetch(`${API_BASE}/mrp/production/statistics/revenue?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/production/statistics/revenue?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch revenue");
     return res.json();
   },
@@ -1113,7 +1130,7 @@ export const mrpApi = {
       limit: limit.toString(),
       ...validFilters as any
     });
-    const res = await fetch(`${API_BASE}/mrp/procurement/forecasting?${searchParams.toString()}`);
+    const res = await fetchWithAuth(`${API_BASE}/mrp/procurement/forecasting?${searchParams.toString()}`);
     if (!res.ok) throw new Error("Failed to fetch forecasts");
     return res.json();
   },

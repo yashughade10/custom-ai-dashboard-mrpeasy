@@ -121,8 +121,8 @@ export default function CreateLeadDialog({
       return;
     }
 
-    if (!formData.email?.trim() && !formData.phone?.trim()) {
-      toast.error("Please provide at least an Email address or Phone number.");
+    if (!formData.email?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      toast.error("Please provide a valid Email address.");
       return;
     }
 
@@ -188,7 +188,7 @@ export default function CreateLeadDialog({
 
               <div className="space-y-1">
                 <Label htmlFor="email" className="text-xs font-semibold">
-                  Email Address
+                  Email Address <span className="text-rose-500">*</span>
                 </Label>
                 <div className="relative">
                   <Mail className="h-3.5 w-3.5 text-muted-foreground absolute left-2.5 top-3" />
