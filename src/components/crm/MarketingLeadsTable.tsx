@@ -327,8 +327,8 @@ export default function MarketingLeadsTable({ onOpenSummary, isSpamView = false 
     const diffHours = (now - createdTime) / (1000 * 60 * 60);
     const diffDays = Math.floor(diffHours / 24);
 
-    // Received within last 24 hours
-    if (diffHours >= 0 && diffHours <= 24) {
+    // Received within last 24 hours (including slight timezone/clock skew where diffHours < 0)
+    if (diffHours <= 24) {
       return {
         type: "today" as const,
         label: "NEW TODAY",
