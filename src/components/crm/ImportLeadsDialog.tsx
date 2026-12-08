@@ -113,6 +113,7 @@ export default function ImportLeadsDialog({
             const rawRow: any = sheetJson[i];
             rawRow._formattedRow = sheetJsonFormatted[i];
             rawRow._sheetName = sheetName;
+            rawRow._rowIndex = i + 1;
             rawJson.push(rawRow);
           }
         }
@@ -124,11 +125,12 @@ export default function ImportLeadsDialog({
 
       // Map keys dynamically in case of case-mismatch, and ensure dates are handled
       const leads: ParsedLead[] = rawJson.map((row) => {
+        const cleanText = (val: any) => String(val ?? "").replace(/\u00a0/g, " ").trim();
         const getVal = (keyStr: string) => {
           const foundKey = Object.keys(row).find(
             (k) => k.toLowerCase().replace(/[^a-z0-9]/g, "") === keyStr.toLowerCase().replace(/[^a-z0-9]/g, "")
           );
-          return foundKey ? String(row[foundKey] || "").trim() : "";
+          return foundKey ? cleanText(row[foundKey]) : "";
         };
 
         const getFormattedVal = (keyStr: string) => {
@@ -136,7 +138,7 @@ export default function ImportLeadsDialog({
           const foundKey = Object.keys(row._formattedRow).find(
             (k) => k.toLowerCase().replace(/[^a-z0-9]/g, "") === keyStr.toLowerCase().replace(/[^a-z0-9]/g, "")
           );
-          return foundKey ? String(row._formattedRow[foundKey] || "").trim() : "";
+          return foundKey ? cleanText(row._formattedRow[foundKey]) : "";
         };
 
         const dateVal = getVal("date");
@@ -179,13 +181,23 @@ export default function ImportLeadsDialog({
 
         const combinedSplitName = [getVal("firstname"), getVal("lastname")].filter(Boolean).join(" ").trim();
 
+        const rawSrNo = getVal("srno") || getVal("slno") || getVal("id") || getVal("sr") || getVal("sl");
+        const srNoVal =
+          rawSrNo !== "" && !isNaN(Number(rawSrNo)) ? Number(rawSrNo) : rawSrNo || row._rowIndex || 1;
+        const sheetNameStr = cleanText(row._sheetName || "");
+        const monthStr = parsedDate.toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+        const yearNum = parsedDate.getUTCFullYear();
+
         return {
-          srNo: getVal("srno") || getVal("id") || getVal("sr") || `lead_${Date.now()}_${Math.floor(Math.random() * 1000)}`,
+          srNo: srNoVal,
           name: getVal("name") || getVal("fullname") || getVal("contactname") || combinedSplitName,
           email: getVal("email") || getVal("emailaddress") || "",
           phone: getVal("phone") || getVal("mobile") || getVal("phonenumber") || "",
           date: parsedDate.toISOString(),
-          product: getVal("product") || getVal("service") || "",
+          month: monthStr,
+          year: yearNum,
+          sheet: sheetNameStr,
+          product: getVal("product") || getVal("productservice") || getVal("service") || "",
           itemToLift: 
             getVal("itemtolift") || 
             getVal("item_to_lift") || 
