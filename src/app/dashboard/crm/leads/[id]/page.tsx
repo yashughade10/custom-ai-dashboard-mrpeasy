@@ -416,6 +416,11 @@ function LeadDetailPage() {
               {getBadge()}
               {getSourceBadge()}
               {getFormTypeBadge()}
+              {Array.isArray(contact.inquiries) && contact.inquiries.length > 1 && (
+                <Badge variant="outline" className="bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/30 text-xs font-semibold">
+                  Repeat Lead ({contact.inquiries.length}x)
+                </Badge>
+              )}
             </div>
             {formData.company && (
               <p className="text-xs text-muted-foreground flex items-center gap-1 font-medium">
@@ -1166,6 +1171,46 @@ function LeadDetailPage() {
               )}
             </CardContent>
           </Card>
+
+          {/* Inquiry History (Repeat Touchpoints) */}
+          {Array.isArray(contact.inquiries) && contact.inquiries.length > 0 && (
+            <Card className="shadow-sm border-border/60">
+              <CardHeader className="py-3 px-4 border-b bg-muted/20">
+                <CardTitle className="text-sm font-semibold flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-violet-600" />
+                    Inquiry History
+                  </span>
+                  <Badge variant="secondary" className="text-xs font-semibold">
+                    {contact.inquiries.length} {contact.inquiries.length === 1 ? "inquiry" : "inquiries"}
+                  </Badge>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-4 space-y-3 max-h-[320px] overflow-y-auto">
+                {contact.inquiries.map((inq: any, idx: number) => (
+                  <div key={inq.id || idx} className="p-3 rounded-lg border bg-muted/15 space-y-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-foreground capitalize">
+                        {(inq.source_website || "inbound").replace(/_/g, " ")}
+                        {inq.form_type ? ` • ${inq.form_type.replace(/_/g, " ")}` : ""}
+                      </span>
+                      <span className="text-muted-foreground shrink-0">
+                        {inq.inquiry_date ? new Date(inq.inquiry_date).toLocaleDateString("en-AU") : "-"}
+                      </span>
+                    </div>
+                    {(inq.product || inq.item_to_lift) && (
+                      <div className="text-muted-foreground">
+                        {inq.product ? <span className="mr-2">Product: <strong className="text-foreground">{inq.product}</strong></span> : null}
+                        {inq.item_to_lift ? <span>Lift: <strong className="text-foreground">{inq.item_to_lift}</strong></span> : null}
+                      </div>
+                    )}
+                    {inq.subject && <div className="text-muted-foreground">Subject: {inq.subject}</div>}
+                    {inq.message && <p className="text-muted-foreground line-clamp-3 whitespace-pre-line">{inq.message}</p>}
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
 
           {/* Quick Info & Audit Details */}
           <Card>

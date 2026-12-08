@@ -661,6 +661,14 @@ export default function MarketingLeadsTable({ onOpenSummary, isSpamView = false 
                           <UserCircle2 className="h-4 w-4 text-blue-600 shrink-0" />
                         )}
                         <span className="truncate max-w-[130px] font-semibold">{fullName}</span>
+                        {Number(contact.inquiry_count || 1) > 1 && (
+                          <span
+                            className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violet-700 dark:text-violet-300 border border-violet-500/30 shrink-0"
+                            title={`This contact has enquired ${contact.inquiry_count} times`}
+                          >
+                            Repeat ({contact.inquiry_count}x)
+                          </span>
+                        )}
                         {isNavigatingThis ? (
                           <span className="inline-flex items-center text-[10px] text-primary font-medium bg-primary/10 px-1.5 py-0.5 rounded animate-pulse">
                             Opening...

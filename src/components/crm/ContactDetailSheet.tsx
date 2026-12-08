@@ -265,6 +265,39 @@ export default function ContactDetailSheet({ contactId, open, onOpenChange, init
 
                 <Separator />
 
+                {Array.isArray(contact.inquiries) && contact.inquiries.length > 0 && (
+                  <div className="pt-2 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-semibold text-base tracking-tight">Inquiry History</h4>
+                      <Badge variant="secondary" className="text-xs">
+                        {contact.inquiries.length} {contact.inquiries.length === 1 ? "inquiry" : "inquiries"}
+                      </Badge>
+                    </div>
+                    <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                      {contact.inquiries.map((inq: any, idx: number) => (
+                        <div key={inq.id || idx} className="p-3 rounded-lg border bg-card text-xs space-y-1">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold capitalize">
+                              {(inq.source_website || "inbound").replace(/_/g, " ")}
+                              {inq.form_type ? ` • ${inq.form_type.replace(/_/g, " ")}` : ""}
+                            </span>
+                            <span className="text-muted-foreground">
+                              {inq.inquiry_date ? new Date(inq.inquiry_date).toLocaleDateString("en-AU") : "-"}
+                            </span>
+                          </div>
+                          {(inq.product || inq.item_to_lift) && (
+                            <div className="text-muted-foreground">
+                              {inq.product ? `Product: ${inq.product} ` : ""}
+                              {inq.item_to_lift ? `• Lift: ${inq.item_to_lift}` : ""}
+                            </div>
+                          )}
+                          {inq.message && <p className="text-muted-foreground line-clamp-2">{inq.message}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="pt-2">
                   <div className="flex items-center gap-2 mb-4">
                     <Briefcase className="h-5 w-5 text-primary" />
