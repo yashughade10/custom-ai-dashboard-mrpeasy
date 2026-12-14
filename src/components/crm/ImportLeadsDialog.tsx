@@ -29,6 +29,7 @@ interface ParsedLead {
   product: string;
   itemToLift: string;
   company: string;
+  location?: string;
   city: string;
   country: string;
 }
@@ -210,6 +211,7 @@ export default function ImportLeadsDialog({
             getVal("item") || 
             "",
           company: getVal("company") || getVal("companyname") || getVal("business") || "",
+          location: getVal("address") || getVal("streetaddress") || getVal("location") || "",
           city: getVal("city") || getVal("suburb") || "",
           country: getVal("country") || ""
         };
@@ -440,7 +442,7 @@ export default function ImportLeadsDialog({
                         </div>
                       </TableCell>
                       <TableCell className="text-muted-foreground text-[11px]">
-                        {[l.city, l.country].filter(Boolean).join(", ") || "-"}
+                        {[l.location, l.city, l.country].filter(Boolean).join(", ") || "-"}
                       </TableCell>
                     </TableRow>
                   ))}

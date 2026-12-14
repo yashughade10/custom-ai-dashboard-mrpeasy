@@ -869,6 +869,41 @@ function LeadDetailPage() {
                   />
                 </div>
               </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="company-location" className="text-xs font-semibold">Address / Location</Label>
+                <div className="relative">
+                  <MapPin className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="company-location"
+                    value={formData.location}
+                    onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                    className="pl-9 h-9 text-xs"
+                    placeholder="e.g. 123 Industrial Ave, Melbourne VIC 3000"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="city" className="text-xs font-semibold">City</Label>
+                  <Input
+                    id="city"
+                    value={formData.city}
+                    onChange={(e) => setFormData({ ...formData, city: e.target.value })}
+                    className="h-9 text-xs"
+                    placeholder="e.g. Melbourne"
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="country" className="text-xs font-semibold">Country</Label>
+                  <Input
+                    id="country"
+                    value={formData.country}
+                    onChange={(e) => setFormData({ ...formData, country: e.target.value })}
+                    className="h-9 text-xs"
+                    placeholder="e.g. Australia"
+                  />
+                </div>
+              </div>
             </CardContent>
           </Card>
 
