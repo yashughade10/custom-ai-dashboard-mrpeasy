@@ -169,7 +169,7 @@ export default function ActivitiesTimeline({ onOpenCreate }: { onOpenCreate?: (f
       completed_at: form.completed_at ? new Date(form.completed_at).toISOString() : null,
       duration_minutes: duration,
       outcome: form.outcome?.trim() || null,
-      contact_id: form.contact_id ? parseInt(form.contact_id) : null,
+      contact_id: form.contact_id ? String(form.contact_id) : null,
       company_id: form.company_id ? parseInt(form.company_id) : null,
       deal_id: form.deal_id ? parseInt(form.deal_id) : null,
       lead_id: form.lead_id ? parseInt(form.lead_id) : null,

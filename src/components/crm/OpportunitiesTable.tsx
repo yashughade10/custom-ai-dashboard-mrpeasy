@@ -170,7 +170,7 @@ export default function OpportunitiesTable({ onOpenCreate }: { onOpenCreate?: (f
 
     const payload = {
       name: form.name.trim(),
-      contact_id: form.contact_id ? parseInt(form.contact_id) : null,
+      contact_id: form.contact_id ? String(form.contact_id) : null,
       company_id: form.company_id ? parseInt(form.company_id) : null,
       deal_id: form.deal_id ? parseInt(form.deal_id) : null,
       stage: form.stage || 'prospecting',

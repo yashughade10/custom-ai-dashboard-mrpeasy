@@ -109,7 +109,7 @@ export default function ConvertLeadDialog({
 
       const oppPayload = {
         name: oppName.trim(),
-        contact_id: contact.id,
+        contact_id: contact.id ? String(contact.id) : null,
         company_id: contact.company_id || null,
         stage,
         probability: Number(probability) || 0,
