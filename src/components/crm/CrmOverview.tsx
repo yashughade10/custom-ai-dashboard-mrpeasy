@@ -76,8 +76,8 @@ export default function CrmOverview() {
     <div className="space-y-8">
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <MetricCard
-          title="Total Contacts & Leads"
-          value={Number(stats?.total_contacts || 0).toLocaleString()}
+          title="Total Leads"
+          value={Number(stats?.total_leads ?? stats?.total_contacts ?? 0).toLocaleString()}
           icon={Users}
           accentClass="bg-[#DBEAFE] text-[#1D4ED8]"
         />
