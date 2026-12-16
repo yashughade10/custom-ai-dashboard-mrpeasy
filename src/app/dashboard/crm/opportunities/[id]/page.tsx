@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { fetchOpportunity, updateOpportunity, fetchOwners } from "@/services/api";
+import { fetchOpportunity, updateOpportunity, fetchOwners, fetchContact } from "@/services/api";
 import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -72,6 +72,12 @@ function OpportunityDetailPage() {
   const { data: owners } = useQuery({
     queryKey: ["crm-owners"],
     queryFn: fetchOwners,
+  });
+
+  const { data: linkedContact } = useQuery({
+    queryKey: ["crm-contact", opp?.contact_id?.toString()],
+    queryFn: () => fetchContact(opp.contact_id.toString()),
+    enabled: Boolean(opp?.contact_id),
   });
 
   const [formData, setFormData] = useState({
@@ -151,8 +157,9 @@ function OpportunityDetailPage() {
     router.push(`/dashboard/mrp/crm/customer-orders/new?${params.toString()}`);
   };
 
-  const isWon = formData.stage === "closed_won";
+  const isWon = formData.stage === "closed_won" || opp?.stage === "closed_won";
   const isLost = formData.stage === "closed_lost";
+  const isGraduated = isWon || linkedContact?.lifecycle_stage === "customer";
 
   const formatCurrency = (val: number | string) => {
     const num = typeof val === "string" ? parseFloat(val) : val;
@@ -215,14 +222,14 @@ function OpportunityDetailPage() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap self-end sm:self-auto">
-          {!isWon && (
+          {!isGraduated && (
             <Button
               size="sm"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 h-8 text-xs font-medium shadow-sm"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 h-8 text-xs font-medium shadow-sm cursor-pointer"
               onClick={() => setGraduateOpen(true)}
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
-              Mark Closed-Won & Graduate
+              Graduate to Customer
             </Button>
           )}
 
@@ -450,15 +457,15 @@ function OpportunityDetailPage() {
         {/* Right Column: MRPeasy Customer Graduation & Lead Link */}
         <div className="space-y-6">
           {/* MRPeasy Manufacturing Handoff Widget */}
-          <Card className={isWon ? "border-emerald-300 bg-emerald-50/40 dark:bg-emerald-950/20" : "border-primary/20 bg-muted/10"}>
+          <Card className={isGraduated ? "border-emerald-300 bg-emerald-50/40 dark:bg-emerald-950/20" : "border-primary/20 bg-muted/10"}>
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Award className={`h-4 w-4 ${isWon ? "text-emerald-600" : "text-primary"}`} />
+                <Award className={`h-4 w-4 ${isGraduated ? "text-emerald-600" : "text-primary"}`} />
                 MRPeasy ERP Graduation
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3 text-xs">
-              {isWon ? (
+              {isGraduated ? (
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
@@ -472,7 +479,7 @@ function OpportunityDetailPage() {
                   <Button
                     type="button"
                     onClick={handleCreateCustomerOrder}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-9 gap-1.5 font-medium shadow-sm"
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-9 gap-1.5 font-medium shadow-sm cursor-pointer"
                   >
                     <ShoppingBag className="h-4 w-4" />
                     Create MRPeasy Customer Order
@@ -487,10 +494,10 @@ function OpportunityDetailPage() {
                   <Button
                     type="button"
                     onClick={() => setGraduateOpen(true)}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-9 gap-1.5 font-medium shadow-sm"
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-9 gap-1.5 font-medium shadow-sm cursor-pointer"
                   >
                     <CheckCircle2 className="h-4 w-4" />
-                    Graduate to MRPeasy Customer
+                    Graduate to Customer
                   </Button>
                 </div>
               )}

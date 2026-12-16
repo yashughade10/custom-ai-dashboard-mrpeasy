@@ -5,8 +5,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateOpportunity, updateContact } from "@/services/api";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchContact, updateOpportunity, updateContact } from "@/services/api";
 import { mrpApi } from "@/services/mrpApi";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -46,17 +46,43 @@ export default function GraduateCustomerDialog({
   const [address, setAddress] = useState("");
   const [createdCustomer, setCreatedCustomer] = useState<any | null>(null);
 
+  const { data: linkedContact } = useQuery({
+    queryKey: ["crm-contact", opportunity?.contact_id?.toString()],
+    queryFn: () => fetchContact(opportunity.contact_id.toString()),
+    enabled: Boolean(open && opportunity?.contact_id),
+  });
+
   useEffect(() => {
-    if (opportunity && open) {
-      setCompanyName(opportunity.company_name || opportunity.name || "");
-      setFirstName(opportunity.contact_firstname || "");
-      setLastName(opportunity.contact_lastname || "");
-      setEmail(opportunity.contact_email || "");
-      setPhone(opportunity.contact_phone || "");
-      setAddress("");
+    if (!open) {
       setCreatedCustomer(null);
+      return;
     }
-  }, [opportunity, open]);
+    if (opportunity && !createdCustomer) {
+      const resolvedAddress =
+        linkedContact?.address ||
+        [linkedContact?.location, linkedContact?.city, linkedContact?.country]
+          .filter(Boolean)
+          .join(", ") ||
+        opportunity.contact_address ||
+        [opportunity.contact_location, opportunity.contact_city, opportunity.contact_country]
+          .filter(Boolean)
+          .join(", ") ||
+        "";
+
+      setCompanyName(
+        linkedContact?.company_name ||
+          linkedContact?.company ||
+          opportunity.company_name ||
+          opportunity.name ||
+          ""
+      );
+      setFirstName(linkedContact?.firstname || opportunity.contact_firstname || "");
+      setLastName(linkedContact?.lastname || opportunity.contact_lastname || "");
+      setEmail(linkedContact?.email || opportunity.contact_email || "");
+      setPhone(linkedContact?.phone || opportunity.contact_phone || "");
+      setAddress(resolvedAddress);
+    }
+  }, [opportunity, linkedContact, open, createdCustomer]);
 
   const graduateMutation = useMutation({
     mutationFn: async () => {
@@ -117,6 +143,9 @@ export default function GraduateCustomerDialog({
       queryClient.invalidateQueries({ queryKey: ["mrpCustomers"] });
       queryClient.invalidateQueries({ queryKey: ["crm-opportunities"] });
       queryClient.invalidateQueries({ queryKey: ["crm-opportunity", opportunity?.id?.toString()] });
+      if (opportunity?.contact_id) {
+        queryClient.invalidateQueries({ queryKey: ["crm-contact", opportunity.contact_id.toString()] });
+      }
       queryClient.invalidateQueries({ queryKey: ["crm-contacts-leads"] });
       queryClient.invalidateQueries({ queryKey: ["crm-contacts"] });
 
