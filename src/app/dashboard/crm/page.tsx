@@ -9,7 +9,7 @@ function Page() {
       <div>
         <h1 className="text-xl font-bold">CRM Dashboard</h1>
         <p className="text-sm text-muted-foreground">
-          Top-level overview of contacts, companies, and deals pipeline.
+          Top-level overview of contacts, customers, and opportunities pipeline.
         </p>
       </div>
       <CrmOverview />

@@ -8,6 +8,24 @@ type LifecycleDonutChartProps = {
   data: { lifecycle_stage: string; count: number }[];
 };
 
+const LIFECYCLE_LABELS: Record<string, string> = {
+  lead: "Inbound Lead",
+  subscriber: "Inbound Lead",
+  marketingqualifiedlead: "Marketing Qualified",
+  salesqualifiedlead: "Qualified (SQL)",
+  opportunity: "In Pipeline",
+  customer: "Customer",
+  other: "Spam / Lost",
+  lost: "Spam / Lost",
+  disqualified: "Spam / Lost",
+  spam: "Spam / Lost",
+};
+
+function formatLifecycleLabel(stage: string) {
+  const key = (stage || "lead").toLowerCase();
+  return LIFECYCLE_LABELS[key] || stage.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 export default function LifecycleDonutChart({ data }: LifecycleDonutChartProps) {
   const theme = useChartTheme();
 
@@ -45,7 +63,10 @@ export default function LifecycleDonutChart({ data }: LifecycleDonutChartProps) 
             },
           },
           labelLine: { show: false },
-          data: data.map((d) => ({ name: d.lifecycle_stage, value: d.count })),
+          data: data.map((d) => ({
+            name: formatLifecycleLabel(d.lifecycle_stage),
+            value: Number(d.count || 0),
+          })),
         },
       ],
       color: [theme.primary, theme.secondary, theme.tertiary, theme.quaternary, theme.success],
