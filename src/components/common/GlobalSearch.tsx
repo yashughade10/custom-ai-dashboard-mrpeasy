@@ -61,13 +61,10 @@ export default function GlobalSearch() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-2 rounded-md border border-input bg-background px-3 py-1.5 text-sm text-muted-foreground shadow-sm hover:bg-accent hover:text-accent-foreground"
+        className="flex h-9 w-auto sm:w-40 md:w-48 items-center gap-2.5 rounded-md border border-input bg-background px-3.5 py-2 text-sm text-muted-foreground shadow-sm hover:bg-accent hover:text-accent-foreground cursor-pointer transition-colors"
       >
-        <Search className="h-4 w-4" />
-        <span className="hidden sm:inline-flex">Search...</span>
-        <kbd className="hidden sm:inline-flex pointer-events-none h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100">
-          <span className="text-xs">⌘</span>K
-        </kbd>
+        <Search className="h-4 w-4 shrink-0" />
+        <span className="hidden sm:inline-flex truncate">Search...</span>
       </button>
 
       {open && (
