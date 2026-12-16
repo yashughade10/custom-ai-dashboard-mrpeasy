@@ -462,7 +462,7 @@ function LeadDetailPage() {
             </Button>
           )}
 
-          {!isCustomer && !isLost && (
+          {!isCustomer && !isLost && !isOpportunity && (
             <Button
               size="sm"
               className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5 h-8 text-xs font-medium shadow-sm flex-1 sm:flex-initial justify-center"
