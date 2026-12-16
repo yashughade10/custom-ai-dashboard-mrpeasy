@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { stripEmojis } from "@/lib/input-sanitization";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateContact } from "@/services/api";
 import { toast } from "sonner";
@@ -108,7 +109,7 @@ export default function DisqualifyLeadDialog({
               id="loss-notes"
               rows={3}
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) => setNotes(stripEmojis(e.target.value))}
               placeholder="e.g. Incomplete submission, bot marketing spam, or invalid phone/email."
               className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none"
             />

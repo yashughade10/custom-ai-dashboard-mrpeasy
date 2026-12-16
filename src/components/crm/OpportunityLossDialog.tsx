@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { stripEmojis } from "@/lib/input-sanitization";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateOpportunity, updateContact } from "@/services/api";
 import { toast } from "sonner";
@@ -120,7 +121,7 @@ export default function OpportunityLossDialog({
               id="opp-loss-notes"
               rows={3}
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) => setNotes(stripEmojis(e.target.value))}
               placeholder="e.g. Client budget was $20k, Vaclift quote came in at $28k. Keep in touch for next financial year."
               className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none"
             />

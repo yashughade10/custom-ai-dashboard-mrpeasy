@@ -1,8 +1,39 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { stripEmojis } from "@/lib/input-sanitization"
 
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+const NON_TEXT_INPUT_TYPES = new Set([
+  "file",
+  "checkbox",
+  "radio",
+  "date",
+  "datetime-local",
+  "time",
+  "month",
+  "week",
+  "number",
+  "password",
+  "hidden",
+  "color",
+  "range",
+])
+
+export interface InputProps extends React.ComponentProps<"input"> {
+  allowEmojis?: boolean
+}
+
+function Input({ className, type, onChange, allowEmojis = false, ...props }: InputProps) {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!allowEmojis && (!type || !NON_TEXT_INPUT_TYPES.has(type))) {
+      const cleaned = stripEmojis(e.target.value)
+      if (cleaned !== e.target.value) {
+        e.target.value = cleaned
+      }
+    }
+    onChange?.(e)
+  }
+
   return (
     <input
       type={type}
@@ -13,6 +44,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
         "aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
         className
       )}
+      onChange={handleChange}
       {...props}
     />
   )

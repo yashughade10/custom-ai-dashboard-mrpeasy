@@ -8,6 +8,7 @@ import { RouteGuard } from "@/components/auth/RouteGuard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { stripEmojis } from "@/lib/input-sanitization";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -430,7 +431,7 @@ function OpportunityDetailPage() {
                       id="win-reason"
                       rows={3}
                       value={formData.win_reason}
-                      onChange={(e) => setFormData({ ...formData, win_reason: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, win_reason: stripEmojis(e.target.value) })}
                       placeholder="e.g. Client approved custom vacuum attachment specs. Agreed on 50% deposit."
                       className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none"
                     />
@@ -443,7 +444,7 @@ function OpportunityDetailPage() {
                       id="loss-reason-field"
                       rows={3}
                       value={formData.loss_reason}
-                      onChange={(e) => setFormData({ ...formData, loss_reason: e.target.value })}
+                      onChange={(e) => setFormData({ ...formData, loss_reason: stripEmojis(e.target.value) })}
                       placeholder="Why did this opportunity fail to convert?"
                       className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-xs shadow-sm focus:outline-none focus:ring-1 focus:ring-primary resize-none"
                     />
