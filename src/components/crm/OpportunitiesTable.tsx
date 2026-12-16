@@ -140,6 +140,9 @@ export default function OpportunitiesTable({ onOpenCreate }: { onOpenCreate?: (f
     setErrors({});
   };
 
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
@@ -155,6 +158,9 @@ export default function OpportunitiesTable({ onOpenCreate }: { onOpenCreate?: (f
     const parsedValue = form.expected_value ? parseFloat(form.expected_value) : 0;
     if (parsedValue < 0) {
       newErrors.expected_value = "Expected value cannot be negative";
+    }
+    if (!editingOpp && form.expected_close_date && form.expected_close_date < todayStr) {
+      newErrors.expected_close_date = "Expected close date must be today or in the future";
     }
 
     if (Object.keys(newErrors).length > 0) {
@@ -466,9 +472,14 @@ export default function OpportunitiesTable({ onOpenCreate }: { onOpenCreate?: (f
                   <label className="text-xs font-medium text-muted-foreground">Expected Close</label>
                   <Input
                     type="date"
+                    min={!editingOpp ? todayStr : undefined}
                     value={form.expected_close_date}
                     onChange={(e) => setForm({ ...form, expected_close_date: e.target.value })}
+                    className={errors.expected_close_date ? "border-red-500 focus-visible:ring-red-500" : ""}
                   />
+                  {errors.expected_close_date && (
+                    <p className="text-xs text-red-500">{errors.expected_close_date}</p>
+                  )}
                 </div>
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-muted-foreground">Actual Close</label>

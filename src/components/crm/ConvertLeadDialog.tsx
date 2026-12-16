@@ -77,7 +77,9 @@ export default function ConvertLeadDialog({
       
       const futureDate = new Date();
       futureDate.setDate(futureDate.getDate() + 30);
-      setCloseDate(futureDate.toISOString().split("T")[0]);
+      setCloseDate(
+        `${futureDate.getFullYear()}-${String(futureDate.getMonth() + 1).padStart(2, "0")}-${String(futureDate.getDate()).padStart(2, "0")}`
+      );
       
       setAssignedTo(contact.owner_id ? contact.owner_id.toString() : "");
       setUpdateLifecycle(true);
@@ -91,10 +93,19 @@ export default function ConvertLeadDialog({
     }
   };
 
+  const now = new Date();
+  const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const isPastCloseDate = Boolean(
+    closeDate && /^\d{4}-\d{2}-\d{2}$/.test(closeDate) && closeDate < todayStr
+  );
+
   const convertMutation = useMutation({
     mutationFn: async () => {
       if (!contact) throw new Error("No contact selected");
       if (!oppName.trim()) throw new Error("Opportunity name is required");
+      if (isPastCloseDate) {
+        throw new Error("Target close date must be today or in the future");
+      }
 
       const oppPayload = {
         name: oppName.trim(),
@@ -187,6 +198,12 @@ export default function ConvertLeadDialog({
         )}
 
         {/* Form Fields */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            convertMutation.mutate();
+          }}
+        >
         <div className="space-y-4 py-2">
           <div className="grid gap-1.5">
             <Label htmlFor="opp-name" className="text-xs font-semibold">
@@ -245,10 +262,16 @@ export default function ConvertLeadDialog({
               <Input
                 id="opp-close"
                 type="date"
+                min={todayStr}
                 value={closeDate}
                 onChange={(e) => setCloseDate(e.target.value)}
-                className="h-9 text-xs"
+                className={`h-9 text-xs ${isPastCloseDate ? "border-red-500 focus-visible:ring-red-500" : ""}`}
               />
+              {isPastCloseDate && (
+                <p className="text-[11px] text-red-500">
+                  Target close date must be today or in the future.
+                </p>
+              )}
             </div>
 
             <div className="grid gap-1.5">
@@ -296,11 +319,10 @@ export default function ConvertLeadDialog({
             Cancel
           </Button>
           <Button
-            type="button"
+            type="submit"
             size="sm"
             className="bg-blue-600 hover:bg-blue-700 text-white gap-1.5"
-            onClick={() => convertMutation.mutate()}
-            disabled={convertMutation.isPending || !oppName.trim()}
+            disabled={convertMutation.isPending || !oppName.trim() || isPastCloseDate}
           >
             {convertMutation.isPending ? (
               <>
@@ -315,6 +337,7 @@ export default function ConvertLeadDialog({
             )}
           </Button>
         </DialogFooter>
+        </form>
       </DialogContent>
     </Dialog>
   );
