@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   fetchActivities, createActivity, updateActivity, deleteActivity,
-  fetchContacts, fetchCompanies, fetchDeals, fetchOwners
+  fetchContacts, fetchCompanies, fetchOpportunities, fetchOwners
 } from "@/services/api";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { stripEmojis } from "@/lib/input-sanitization";
@@ -15,7 +16,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Calendar, PhoneCall, CheckSquare, MessageCircle, Clock, Mail, FileText, Plus, MoreHorizontal, Pencil, Trash2, Loader2 } from "lucide-react";
 import { format, isPast, isToday } from "date-fns";
 
-const ACTIVITY_TYPES = ["call", "email", "meeting", "task", "note"] as const;
+const ACTIVITY_TYPES = ["call", "meeting", "task", "follow_up"] as const;
 const STATUS_OPTIONS = ["scheduled", "completed", "cancelled"] as const;
 
 const statusColors: Record<string, string> = {
@@ -82,7 +83,7 @@ export default function ActivitiesTimeline({ onOpenCreate }: { onOpenCreate?: (f
 
   const { data: contactsData, isLoading: isLoadingContacts } = useQuery({ queryKey: ["crm-contacts-all"], queryFn: () => fetchContacts({ limit: 1000 }) });
   const { data: companiesData, isLoading: isLoadingCompanies } = useQuery({ queryKey: ["crm-companies-all"], queryFn: () => fetchCompanies({ limit: 1000 }) });
-  const { data: dealsData, isLoading: isLoadingDeals } = useQuery({ queryKey: ["crm-deals-all"], queryFn: () => fetchDeals({ limit: 1000 }) });
+  const { data: dealsData, isLoading: isLoadingDeals } = useQuery({ queryKey: ["crm-opportunities-all"], queryFn: () => fetchOpportunities({ page: 1 }) });
   const { data: ownersData, isLoading: isLoadingOwners } = useQuery({ queryKey: ["crm-owners"], queryFn: () => fetchOwners() });
 
   const contacts = contactsData?.data || [];
@@ -95,12 +96,26 @@ export default function ActivitiesTimeline({ onOpenCreate }: { onOpenCreate?: (f
 
   const createMutation = useMutation({
     mutationFn: (data: Record<string, any>) => createActivity(data),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["crm-activities"] }); closeDialog(); },
+    onSuccess: () => {
+      toast.success("Activity logged successfully");
+      queryClient.invalidateQueries({ queryKey: ["crm-activities"] });
+      closeDialog();
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || err?.message || "Failed to log activity");
+    },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }: { id: string; data: Record<string, any> }) => updateActivity(id, data),
-    onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["crm-activities"] }); closeDialog(); },
+    onSuccess: () => {
+      toast.success("Activity updated successfully");
+      queryClient.invalidateQueries({ queryKey: ["crm-activities"] });
+      closeDialog();
+    },
+    onError: (err: any) => {
+      toast.error(err?.response?.data?.message || err?.message || "Failed to update activity");
+    },
   });
 
   const deleteMutation = useMutation({
@@ -166,8 +181,8 @@ export default function ActivitiesTimeline({ onOpenCreate }: { onOpenCreate?: (f
       subject: form.subject.trim(),
       description: form.description?.trim() || null,
       status: form.status || "scheduled",
-      due_date: form.due_date ? new Date(form.due_date).toISOString() : null,
-      completed_at: form.completed_at ? new Date(form.completed_at).toISOString() : null,
+      due_date: form.due_date ? `${form.due_date} 00:00:00` : null,
+      completed_at: form.completed_at ? `${form.completed_at} 00:00:00` : null,
       duration_minutes: duration,
       outcome: form.outcome?.trim() || null,
       contact_id: form.contact_id ? String(form.contact_id) : null,
@@ -201,19 +216,19 @@ export default function ActivitiesTimeline({ onOpenCreate }: { onOpenCreate?: (f
     <div className="space-y-6">
       {/* Toolbar */}
       <div className="flex flex-col sm:flex-row gap-3 justify-between">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <select
-            className="flex h-9 w-full max-w-[200px] items-center rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+            className="flex h-9 w-auto min-w-[135px] items-center rounded-md border border-input bg-transparent pl-3 pr-7 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
             value={typeFilter}
             onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }}
           >
             <option value="">All Types</option>
             {ACTIVITY_TYPES.map((t) => (
-              <option key={t} value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>
+              <option key={t} value={t}>{t.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase())}</option>
             ))}
           </select>
           <select
-            className="flex h-9 w-full max-w-[200px] items-center rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+            className="flex h-9 w-auto min-w-[150px] items-center rounded-md border border-input bg-transparent pl-3 pr-7 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
             value={statusFilter}
             onChange={(e) => { setStatusFilter(e.target.value); setPage(1); }}
           >
@@ -476,17 +491,17 @@ export default function ActivitiesTimeline({ onOpenCreate }: { onOpenCreate?: (f
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-muted-foreground">Deal</label>
+                  <label className="text-xs font-medium text-muted-foreground">Opportunity / Deal</label>
                   <select
                     className="flex h-9 w-full items-center rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring disabled:opacity-50"
                     value={form.deal_id}
                     onChange={(e) => setForm({ ...form, deal_id: e.target.value })}
                     disabled={isLoadingDeals}
                   >
-                    <option value="">{isLoadingDeals ? "Loading..." : "Select Deal..."}</option>
+                    <option value="">{isLoadingDeals ? "Loading..." : "Select Opportunity..."}</option>
                     {deals.map((d: any) => (
                       <option key={d.id} value={d.id}>
-                        {d.dealname || d.id}
+                        {d.name || d.dealname || d.id}
                       </option>
                     ))}
                   </select>
