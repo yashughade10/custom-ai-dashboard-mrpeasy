@@ -131,7 +131,11 @@ export default function DailyLeadsSummaryDialog({
       lines.push("4. OPPORTUNITIES & PIPELINE PROGRESS");
       lines.push("--------------------------------------------------------------------------------");
       deals.forEach((d: any) => {
-        lines.push(`• ${d.dealname || 'Deal'} | Stage: ${d.dealstage || 'Pipeline'} | Value: ${d.amount ? `$${Number(d.amount).toLocaleString()} AUD` : 'N/A'}`);
+        const title = d.name || d.dealname || 'Opportunity';
+        const rawStage = (d.stage || d.dealstage || 'pipeline').toLowerCase();
+        const stage = rawStage.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase());
+        const val = d.expected_value ?? d.amount;
+        lines.push(`• ${title} | Stage: ${stage} | Value: ${val ? `$${Number(val).toLocaleString()} AUD` : 'Unspecified value'}`);
       });
       lines.push("");
     }
@@ -893,9 +897,10 @@ export default function DailyLeadsSummaryDialog({
                         <div className="space-y-2.5">
                           {callLogs.map((log: any) => {
                             const outcomeLower = (log.outcome || "").toLowerCase();
-                            const isPicked = outcomeLower.includes("pick") || outcomeLower.includes("connect");
-                            const isRang = outcomeLower.includes("ring");
+                            const isNotPicked = outcomeLower.includes("not pick") || outcomeLower.includes("no answer") || outcomeLower.includes("missed");
+                            const isRang = outcomeLower.includes("ring") || outcomeLower.includes("didn't");
                             const isInvalid = outcomeLower.includes("invalid") || outcomeLower.includes("not a valid");
+                            const isPicked = !isNotPicked && !isRang && !isInvalid && (outcomeLower.includes("pick") || outcomeLower.includes("connect"));
 
                             return (
                               <div
