@@ -19,7 +19,8 @@ import {
   Phone, 
   ExternalLink,
   CreditCard,
-  UserCheck
+  UserCheck,
+  RotateCcw
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -71,7 +72,7 @@ export default function CustomerContactsTable() {
 
     if (statusFilter !== "all") {
       result = result.filter((c) => 
-        (c.status || "").toLowerCase() === statusFilter.toLowerCase()
+        (c.status || "Active").trim().toLowerCase() === statusFilter.toLowerCase()
       );
     }
 
@@ -127,6 +128,23 @@ export default function CustomerContactsTable() {
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
           </select>
+
+          {(search.trim() !== "" || statusFilter !== "all") && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-9 px-2.5 gap-1.5 text-xs text-muted-foreground hover:text-foreground shrink-0"
+              onClick={() => {
+                setSearch("");
+                setStatusFilter("all");
+                setPage(1);
+              }}
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset
+            </Button>
+          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap justify-end">
