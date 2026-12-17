@@ -7,6 +7,8 @@ import {
   DndContext,
   DragOverlay,
   closestCorners,
+  pointerWithin,
+  useDroppable,
   KeyboardSensor,
   PointerSensor,
   useSensor,
@@ -14,6 +16,7 @@ import {
   DragStartEvent,
   DragOverEvent,
   DragEndEvent,
+  CollisionDetection,
 } from "@dnd-kit/core";
 import {
   SortableContext,
@@ -84,7 +87,7 @@ function SortableOpportunityCard({ opp, onSelect }: { opp: any; onSelect?: (id: 
 }
 
 function PipelineColumn({ stage, opps, onSelect }: { stage: string; opps: any[]; onSelect?: (id: string) => void }) {
-  const { setNodeRef } = useSortable({
+  const { setNodeRef, isOver } = useDroppable({
     id: stage,
     data: {
       type: "Column",
@@ -95,7 +98,12 @@ function PipelineColumn({ stage, opps, onSelect }: { stage: string; opps: any[];
   const totalValue = opps.reduce((sum, o) => sum + parseFloat(o.expected_value || 0), 0);
 
   return (
-    <div className="flex flex-col bg-muted/30 rounded-lg w-[280px] flex-shrink-0">
+    <div
+      ref={setNodeRef}
+      className={`flex flex-col rounded-lg w-[280px] flex-shrink-0 transition-colors ${
+        isOver ? "bg-primary/5 ring-2 ring-primary/40" : "bg-muted/30"
+      }`}
+    >
       <div className="p-3 border-b">
         <div className="font-semibold capitalize flex justify-between items-center mb-1">
           {stage.replace('_', ' ')}
@@ -107,10 +115,7 @@ function PipelineColumn({ stage, opps, onSelect }: { stage: string; opps: any[];
           ${totalValue.toLocaleString(undefined, {minimumFractionDigits: 0})}
         </div>
       </div>
-      <div 
-        ref={setNodeRef}
-        className="p-2 flex-1 min-h-[150px]"
-      >
+      <div className="p-2 flex-1 min-h-[150px]">
         <SortableContext items={opps.map(o => o.id.toString())} strategy={verticalListSortingStrategy}>
           {opps.map((opp) => (
             <SortableOpportunityCard key={opp.id} opp={opp} onSelect={onSelect} />
@@ -186,9 +191,10 @@ export default function OpportunityPipeline() {
 
     if (over.data.current?.type === "Opportunity") {
       targetStage = over.data.current.opp.stage;
-    } 
-    else if (over.data.current?.type === "Column") {
+    } else if (over.data.current?.type === "Column") {
       targetStage = over.data.current.stage;
+    } else if (STAGES.includes(over.id.toString())) {
+      targetStage = over.id.toString();
     }
 
     const currentStage = draggedOpp?.stage;
@@ -227,11 +233,19 @@ export default function OpportunityPipeline() {
     return <div className="p-8 text-center text-muted-foreground">Loading pipeline...</div>;
   }
 
+  const collisionDetectionStrategy: CollisionDetection = (args) => {
+    const pointerCollisions = pointerWithin(args);
+    if (pointerCollisions.length > 0) {
+      return pointerCollisions;
+    }
+    return closestCorners(args);
+  };
+
   return (
     <>
       <DndContext
         sensors={sensors}
-        collisionDetection={closestCorners}
+        collisionDetection={collisionDetectionStrategy}
         onDragStart={onDragStart}
         onDragOver={onDragOver}
         onDragEnd={onDragEnd}
