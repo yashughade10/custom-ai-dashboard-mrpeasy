@@ -38,7 +38,7 @@ function CrmEmailsPage() {
           variant={activeTab === "selective" ? "default" : "outline"} 
           onClick={() => setActiveTab("selective")}
         >
-          Selective Send (Tags)
+          Selective Send
         </Button>
       </div>
 
