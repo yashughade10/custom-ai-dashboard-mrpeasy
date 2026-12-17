@@ -35,7 +35,7 @@ const emptyForm = {
   company_id: "",
   deal_id: "",
   stage: "prospecting" as string,
-  probability: 10,
+  probability: "10",
   expected_value: "",
   expected_close_date: "",
   actual_close_date: "",
@@ -123,7 +123,7 @@ export default function OpportunitiesTable({ onOpenCreate }: { onOpenCreate?: (f
       company_id: opp.company_id?.toString() || "",
       deal_id: opp.deal_id?.toString() || "",
       stage: opp.stage || "prospecting",
-      probability: opp.probability || 0,
+      probability: opp.probability != null ? String(opp.probability) : "0",
       expected_value: opp.expected_value?.toString() || "",
       expected_close_date: opp.expected_close_date ? new Date(opp.expected_close_date).toISOString().split("T")[0] : "",
       actual_close_date: opp.actual_close_date ? new Date(opp.actual_close_date).toISOString().split("T")[0] : "",
@@ -153,7 +153,8 @@ export default function OpportunitiesTable({ onOpenCreate }: { onOpenCreate?: (f
     if (!form.name || form.name.trim().length === 0) {
       newErrors.name = "Opportunity name is required";
     }
-    if (form.probability < 0 || form.probability > 100) {
+    const parsedProbability = form.probability === "" ? 0 : parseInt(String(form.probability), 10);
+    if (isNaN(parsedProbability) || parsedProbability < 0 || parsedProbability > 100) {
       newErrors.probability = "Probability must be between 0 and 100";
     }
     const parsedValue = form.expected_value ? parseFloat(form.expected_value) : 0;
@@ -175,7 +176,7 @@ export default function OpportunitiesTable({ onOpenCreate }: { onOpenCreate?: (f
       company_id: form.company_id ? parseInt(form.company_id) : null,
       deal_id: form.deal_id ? parseInt(form.deal_id) : null,
       stage: form.stage || 'prospecting',
-      probability: form.probability,
+      probability: parsedProbability,
       expected_value: parsedValue,
       expected_close_date: form.expected_close_date || null,
       actual_close_date: form.actual_close_date || null,
@@ -450,7 +451,8 @@ export default function OpportunitiesTable({ onOpenCreate }: { onOpenCreate?: (f
                     min={0}
                     max={100}
                     value={form.probability}
-                    onChange={(e) => setForm({ ...form, probability: parseInt(e.target.value) || 0 })}
+                    onChange={(e) => setForm({ ...form, probability: e.target.value })}
+                    placeholder="0"
                     className={errors.probability ? "border-red-500 focus-visible:ring-red-500" : ""}
                   />
                   {errors.probability && <p className="text-xs text-red-500">{errors.probability}</p>}

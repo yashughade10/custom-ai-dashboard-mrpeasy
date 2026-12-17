@@ -236,15 +236,17 @@ export default function OpportunityPipeline() {
         onDragOver={onDragOver}
         onDragEnd={onDragEnd}
       >
-        <div className="flex gap-4 overflow-x-auto pb-4 pt-2 px-1">
-          {columns.map((col) => (
-            <PipelineColumn 
-              key={col.stage} 
-              stage={col.stage} 
-              opps={col.opps} 
-              onSelect={handleSelectOpp}
-            />
-          ))}
+        <div className="w-full max-w-full min-w-0 overflow-x-auto pb-4 pt-2 px-1">
+          <div className="flex gap-4 min-w-max">
+            {columns.map((col) => (
+              <PipelineColumn 
+                key={col.stage} 
+                stage={col.stage} 
+                opps={col.opps} 
+                onSelect={handleSelectOpp}
+              />
+            ))}
+          </div>
         </div>
 
         <DragOverlay>
