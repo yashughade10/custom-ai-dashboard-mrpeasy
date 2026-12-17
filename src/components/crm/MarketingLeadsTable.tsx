@@ -149,13 +149,13 @@ export default function MarketingLeadsTable({ onOpenSummary, isSpamView = false 
 
   const handleRowClick = (id: string) => {
     setNavigatingId(id);
-    router.push(`/dashboard/crm/leads/${id}`);
+    router.push(isSpamView ? `/dashboard/crm/leads/${id}?from=spam` : `/dashboard/crm/leads/${id}`);
   };
 
   const handleEditClick = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
     setNavigatingId(id);
-    router.push(`/dashboard/crm/leads/${id}`);
+    router.push(isSpamView ? `/dashboard/crm/leads/${id}?from=spam` : `/dashboard/crm/leads/${id}`);
   };
 
   const getSourceBadge = (source?: string, formType?: string) => {

@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useState, useEffect, Suspense } from "react";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchContact, updateContact, fetchOwners, fetchActivities } from "@/services/api";
 import { RouteGuard } from "@/components/auth/RouteGuard";
@@ -61,8 +61,12 @@ const SOURCE_OPTIONS = [
 function LeadDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const leadId = params.id as string;
+  const isFromSpam = searchParams.get("from") === "spam";
+  const backHref = isFromSpam ? "/dashboard/crm/spam" : "/dashboard/crm/leads";
+  const backLabel = isFromSpam ? "Spam" : "Leads";
 
   const [convertOpen, setConvertOpen] = useState(false);
   const [disqualifyOpen, setDisqualifyOpen] = useState(false);
@@ -388,8 +392,8 @@ function LeadDetailPage() {
     return (
       <div className="p-8 text-center space-y-4">
         <p className="text-red-500 font-medium">Lead not found or error loading record.</p>
-        <Button variant="outline" onClick={() => router.push("/dashboard/crm/leads")}>
-          <ArrowLeft className="h-4 w-4 mr-2" /> Back to Leads
+        <Button variant="outline" onClick={() => router.push(backHref)}>
+          <ArrowLeft className="h-4 w-4 mr-2" /> Back to {backLabel}
         </Button>
       </div>
     );
@@ -403,11 +407,11 @@ function LeadDetailPage() {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => router.push("/dashboard/crm/leads")}
+            onClick={() => router.push(backHref)}
             className="h-8 px-2 text-muted-foreground hover:text-foreground"
           >
             <ArrowLeft className="h-4 w-4 mr-1" />
-            Leads
+            {backLabel}
           </Button>
           <Separator orientation="vertical" className="h-4" />
           <div className="space-y-0.5">
@@ -1341,7 +1345,9 @@ function LeadDetailPage() {
 export default function LeadDetailPageGuarded() {
   return (
     <RouteGuard module="crm">
-      <LeadDetailPage />
+      <Suspense fallback={null}>
+        <LeadDetailPage />
+      </Suspense>
     </RouteGuard>
   );
 }

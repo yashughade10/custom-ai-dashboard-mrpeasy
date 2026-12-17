@@ -210,29 +210,6 @@ export default function LeadLifecycleHistoryTimeline({
               </CardDescription>
             </div>
           </div>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setTargetStage(currentStage);
-              setShowUpdateForm(!showUpdateForm);
-            }}
-            className="text-xs h-8 gap-1.5 border-dashed"
-          >
-            {showUpdateForm ? (
-              <>
-                <X className="h-3.5 w-3.5" />
-                Cancel
-              </>
-            ) : (
-              <>
-                <PlusCircle className="h-3.5 w-3.5 text-primary" />
-                Log Stage Change
-              </>
-            )}
-          </Button>
         </div>
 
         {/* Quick Transition Form */}
