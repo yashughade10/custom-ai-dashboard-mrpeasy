@@ -51,11 +51,13 @@ export default function OpportunityLossDialog({
         actual_close_date: new Date().toISOString().split("T")[0]
       });
 
-      // 2. If contact_id exists, update contact lifecycle to other/lost
+      // 2. If contact_id exists, update contact lifecycle to other/lost with reason
       if (opportunity.contact_id) {
         try {
           await updateContact(opportunity.contact_id.toString(), {
-            lifecycle_stage: "other"
+            lifecycle_stage: "other",
+            lead_status: "Lost",
+            change_reason: `Opportunity Closed-Lost: ${combinedReason}`
           });
         } catch (e) {
           console.error("Could not update contact lifecycle stage:", e);

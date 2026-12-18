@@ -22,8 +22,6 @@ import {
   CheckCircle2, 
   Calendar,
   MessageSquare,
-  PlusCircle,
-  X,
   Send
 } from "lucide-react";
 

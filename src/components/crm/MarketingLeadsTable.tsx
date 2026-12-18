@@ -745,7 +745,17 @@ export default function MarketingLeadsTable({ onOpenSummary, isSpamView = false 
                     </TableCell>
 
                     <TableCell className="py-2.5 px-2">
-                      {getLifecycleBadge(contact.lifecycle_stage)}
+                      <div className="flex flex-col gap-1 items-start">
+                        {getLifecycleBadge(contact.lifecycle_stage)}
+                        {isSpamView && contact.disqualification_reason && (
+                          <div
+                            className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/70 rounded px-1.5 py-0.5 max-w-[230px] line-clamp-2"
+                            title={contact.disqualification_reason}
+                          >
+                            {contact.disqualification_reason}
+                          </div>
+                        )}
+                      </div>
                     </TableCell>
 
                     <TableCell className="text-xs text-muted-foreground py-2.5 px-2 whitespace-nowrap">
@@ -964,6 +974,12 @@ export default function MarketingLeadsTable({ onOpenSummary, isSpamView = false 
                         <span className="truncate max-w-[180px]">{contact.product}</span>
                       </span>
                     )}
+                  </div>
+                )}
+
+                {isSpamView && contact.disqualification_reason && (
+                  <div className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50/80 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-800/70 rounded px-2 py-1">
+                    {contact.disqualification_reason}
                   </div>
                 )}
 
